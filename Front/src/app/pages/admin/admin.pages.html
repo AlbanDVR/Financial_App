@@ -1,0 +1,68 @@
+<h1 class="admin-titre">Gestion des utilisateurs</h1>
+
+<form class="admin-form" (ngSubmit)="onCreer()">
+    <input class="admin-form__input" name="username" placeholder="Identifiant" autocomplete="off"
+           [(ngModel)]="nouveauUsername" />
+    <input class="admin-form__input" name="password" type="password" placeholder="Mot de passe (8+)"
+           autocomplete="new-password" [(ngModel)]="nouveauPassword" />
+    <select class="admin-form__input" name="role" [(ngModel)]="nouveauRole">
+        <option value="USER">Utilisateur</option>
+        <option value="ADMIN">Admin</option>
+    </select>
+    <button class="admin-form__submit" type="submit">Créer</button>
+</form>
+
+@if (errorMessage()) {
+    <p class="admin-message admin-message--erreur" role="alert">{{ errorMessage() }}</p>
+}
+@if (infoMessage()) {
+    <p class="admin-message">{{ infoMessage() }}</p>
+}
+
+@if (isLoading()) {
+    <p>Chargement des utilisateurs...</p>
+}
+@else {
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Identifiant</th>
+                <th>Rôle</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (utilisateur of utilisateurs(); track utilisateur.id) {
+                <tr>
+                    <td>
+                        {{ utilisateur.username }}
+                        @if (utilisateur.id === authService.utilisateur()?.id) {
+                            <span class="admin-table__moi">(vous)</span>
+                        }
+                    </td>
+                    <td>
+                        <select class="admin-form__input" [ngModel]="utilisateur.role"
+                                (ngModelChange)="onChangerRole(utilisateur, $event)">
+                            <option value="USER">Utilisateur</option>
+                            <option value="ADMIN">Admin</option>
+                        </select>
+                    </td>
+                    <td class="admin-table__actions">
+                        <button type="button" class="admin-table__bouton" (click)="onRenommer(utilisateur)">
+                            Renommer
+                        </button>
+                        <button type="button" class="admin-table__bouton" (click)="onReinitialiserMotDePasse(utilisateur)">
+                            Mot de passe
+                        </button>
+                        @if (utilisateur.id !== authService.utilisateur()?.id) {
+                            <button type="button" class="admin-table__bouton admin-table__bouton--danger"
+                                    (click)="onSupprimer(utilisateur)">
+                                Supprimer
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

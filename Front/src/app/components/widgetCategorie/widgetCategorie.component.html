@@ -1,0 +1,68 @@
+<div class="widget-categorie">
+    <span class="widget-categorie__poignee" title="Glisser pour réordonner" aria-hidden="true">⋮⋮</span>
+
+    @if (estDepense()) {
+    <div class="jauge" [class.jauge--depasse]="depasse()" role="img"
+        [attr.aria-label]="ratio() === null ? 'Pas de budget' : (ratio() | percent:'1.0-0') + ' du budget consommé'">
+        <svg class="jauge__svg" viewBox="0 0 36 36" aria-hidden="true">
+            <circle class="jauge__piste" cx="18" cy="18" r="15" pathLength="100" />
+            @if (arc() > 0) {
+            <circle class="jauge__arc" cx="18" cy="18" r="15" pathLength="100"
+                [attr.stroke-dasharray]="arc() + ' 100'" />
+            }
+        </svg>
+        <span class="jauge__texte">{{ ratio() === null ? '–' : (ratio() | percent:'1.0-0') }}</span>
+    </div>
+    }
+
+    <div class="widget-categorie__infos">
+        @if (isEditingNom()) {
+        <input #nomInput class="widget-categorie__input widget-categorie__input--nom" type="text"
+            aria-label="Nom de la catégorie" [(ngModel)]="nomEdition" (keydown.enter)="onValiderNom()"
+            (keydown.escape)="onAnnulerNom()" (blur)="onValiderNom()" />
+        }
+        @else {
+        <a class="widget-categorie__nom" [routerLink]="['/categories', categorie().id]"
+            title="Voir les transactions">{{ categorie().nom }}</a>
+        }
+
+        <span class="widget-categorie__detail">
+            @if (estDepense()) {
+            {{ montantMois() | number:'1.2-2' }} € dépensés ce mois
+            @if (categorie().budgetMensuel !== null) {
+            sur {{ categorie().budgetMensuel | number:'1.2-2' }} €
+            }
+            @if (depasse()) {
+            <span class="widget-categorie__alerte">⚠ Dépassé de
+                {{ montantMois() - (categorie().budgetMensuel ?? 0) | number:'1.2-2' }} €</span>
+            }
+            }
+            @else {
+            {{ montantMois() | number:'1.2-2' }} € reçus ce mois
+            }
+        </span>
+    </div>
+
+    @if (estDepense()) {
+    @if (isEditingBudget()) {
+    <input #budgetInput class="widget-categorie__input widget-categorie__input--budget" type="number" min="0"
+        step="0.01" placeholder="Aucun budget" aria-label="Budget mensuel" [(ngModel)]="budgetEdition"
+        (keydown.enter)="onValiderBudget()" (keydown.escape)="onAnnulerBudget()" (blur)="onValiderBudget()" />
+    }
+    @else {
+    <button type="button" class="widget-categorie__budget" title="Modifier le budget" (click)="onEditerBudget()">
+        @if (categorie().budgetMensuel !== null) {
+        {{ categorie().budgetMensuel | number:'1.2-2' }} € / mois
+        }
+        @else {
+        <span class="widget-categorie__budget--vide">Aucun budget</span>
+        }
+    </button>
+    }
+    }
+
+    <button type="button" class="widget-categorie__action" title="Renommer" aria-label="Renommer la catégorie"
+        (click)="onEditerNom()">✎</button>
+    <button type="button" class="widget-categorie__action widget-categorie__action--supprimer"
+        title="Supprimer" aria-label="Supprimer la catégorie" (click)="onSupprimer()">✕</button>
+</div>

@@ -1,0 +1,110 @@
+<div class="rangement-actions">
+    <button type="button" class="bouton" [disabled]="isRangementAuto()" (click)="onRangerAutomatiquement()">
+        {{ isRangementAuto() ? 'Rangement...' : 'Ranger automatiquement' }}
+    </button>
+</div>
+
+@if (message()) {
+<p class="rangement-message">{{ message() }}</p>
+}
+@if (errorMessage()) {
+<p class="rangement-erreur">{{ errorMessage() }}</p>
+}
+
+@if (rangeesAuto().length > 0) {
+<section class="verification">
+    <div class="verification__entete">
+        <h2 class="rangement-titre">Rangées automatiquement ({{ rangeesAuto().length }})</h2>
+        <button type="button" class="bouton" (click)="rangeesAuto.set([])">C'est bon</button>
+    </div>
+    @for (rangee of rangeesAuto(); track rangee.transaction.id) {
+    <div class="ligne">
+        <span class="ligne__date">{{ rangee.transaction.date | date:'dd/MM/yyyy' }}</span>
+        <span class="ligne__libelle">
+            {{ rangee.transaction.libelle }}
+            @if (rangee.rappel) {
+            <span class="rappel" title="Note d'une transaction similaire">💬 {{ rangee.rappel }}</span>
+            }
+        </span>
+        <span class="ligne__montant montant" [class.ligne__montant--negatif]="rangee.transaction.montant < 0">
+            {{ rangee.transaction.montant | number:'1.2-2' }} €
+        </span>
+        <app-choix-categorie [categories]="categoriesDuSens(rangee.transaction.montant)"
+            [valeur]="rangee.transaction.categorie?.id ?? null" (valeurChange)="onCorriger(rangee, $event)" />
+        <button type="button" class="ligne__annuler" title="Remettre dans les transactions à ranger"
+            aria-label="Annuler ce rangement" (click)="onCorriger(rangee, null)">✕</button>
+    </div>
+    }
+</section>
+}
+
+<div class="onglets">
+    <button type="button" class="onglets__onglet" [class.onglets__onglet--actif]="onglet() === 'DEPENSE'"
+        (click)="onglet.set('DEPENSE')">Dépenses ({{ nbDepenses() }})</button>
+    <button type="button" class="onglets__onglet" [class.onglets__onglet--actif]="onglet() === 'RECETTE'"
+        (click)="onglet.set('RECETTE')">Recettes ({{ nbRecettes() }})</button>
+</div>
+
+@if (isLoading()) {
+<p>Chargement...</p>
+}
+@else {
+@for (groupe of groupesAffiches(); track cle(groupe)) {
+<div class="groupe">
+    <div class="groupe__entete">
+        <button type="button" class="groupe__motif" (click)="basculer(groupe)">
+            <span class="groupe__titre">
+                {{ estOuvert(groupe) ? '▾' : '▸' }} {{ groupe.motif }}
+                <span class="groupe__nb">× {{ groupe.transactions.length }}</span>
+            </span>
+            @if (rappel(groupe); as rappel) {
+            <span class="rappel" title="Note d'une transaction similaire">💬 {{ rappel }}</span>
+            }
+        </button>
+        <span class="groupe__resume">{{ resume(groupe) }}</span>
+        <span class="groupe__total montant" [class.groupe__total--negatif]="total(groupe) < 0">
+            {{ total(groupe) | number:'1.2-2' }} €
+        </span>
+        <app-choix-categorie [categories]="categoriesAffichees()" placeholder="Tout le groupe dans…"
+            (valeurChange)="appliquerAuGroupe(groupe, $event)" />
+        <button type="button" class="bouton" [disabled]="nbChoisis(groupe) === 0" (click)="onRanger(groupe)">
+            Ranger ({{ nbChoisis(groupe) }})
+        </button>
+    </div>
+
+    @if (estOuvert(groupe)) {
+    <div class="groupe__detail">
+        <div class="groupe__note">
+            <input class="note" type="text" placeholder="Note pour tout le groupe (facultatif)"
+                (input)="noterLeGroupe(groupe, $any($event.target).value)" />
+        </div>
+        @for (transaction of groupe.transactions; track transaction.id) {
+        <div class="ligne ligne--a-ranger">
+            <span class="ligne__date">{{ transaction.date | date:'dd/MM/yyyy' }}</span>
+            <span class="ligne__libelle">
+                {{ transaction.libelle }}
+                @if (transaction.rappel) {
+                <span class="rappel" title="Note d'une transaction similaire">💬 {{ transaction.rappel }}</span>
+                }
+            </span>
+            <span class="ligne__montant montant" [class.ligne__montant--negatif]="transaction.montant < 0">
+                {{ transaction.montant | number:'1.2-2' }} €
+            </span>
+            <span class="ligne__choix">
+                <app-choix-categorie [categories]="categoriesAffichees()" optionVide="Plus tard"
+                    placeholder="Plus tard" [(valeur)]="choix[transaction.id]" />
+                @if (transaction.suggestionId !== null && choix[transaction.id] === transaction.suggestionId) {
+                <span class="ligne__suggestion">suggéré · {{ transaction.confiance | percent:'1.0-0' }}</span>
+                }
+            </span>
+            <input class="note" type="text" placeholder="Note" aria-label="Note" [(ngModel)]="notes[transaction.id]" />
+        </div>
+        }
+    </div>
+    }
+</div>
+}
+@if (groupesAffiches().length === 0) {
+<p class="rangement-vide">Tout est rangé de ce côté 🎉</p>
+}
+}

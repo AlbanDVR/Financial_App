@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Finance Tracking</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="logo.png">
+  <!-- Applique le thème choisi avant le démarrage d'Angular (évite un flash de couleurs) -->
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('finance.theme') || 'foret'; } catch (e) {}
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

@@ -1,0 +1,14 @@
+/.idea
+
+/CA*
+/budget_securise.db
+/Back/budget_securise.db
+/budget_securise.db*
+/Back/budget_securise.db*
+*.db
+
+*.sqlite
+
+/*.iml
+
+/Back/*.iml

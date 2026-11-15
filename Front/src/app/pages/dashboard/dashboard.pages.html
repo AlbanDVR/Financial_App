@@ -1,0 +1,205 @@
+<div class="dashboard" [class.dashboard--chargement]="isLoading() && resume()">
+    <header class="dashboard__entete">
+        <h1 class="dashboard__titre">Tableau de bord</h1>
+        <div class="dashboard__periode">
+            <button type="button" class="dashboard__fleche" aria-label="Mois précédent" (click)="changerMois(-1)">‹</button>
+            <span class="dashboard__mois">{{ titreMois() }}</span>
+            <button type="button" class="dashboard__fleche" aria-label="Mois suivant" (click)="changerMois(1)">›</button>
+            @if (!estMoisActuel()) {
+                <button type="button" class="dashboard__lien" (click)="moisActuel()">Mois actuel</button>
+            }
+        </div>
+    </header>
+
+    @if (errorMessage()) {
+        <p class="dashboard__erreur" role="alert">{{ errorMessage() }}</p>
+    }
+
+    @if (resume(); as r) {
+        <!-- Chiffres clés -->
+        <section class="tuiles" aria-label="Chiffres clés">
+            <article class="tuile">
+                <p class="tuile__titre">Solde total</p>
+                <p class="tuile__valeur montant">{{ r.soldeTotal | currency:'EUR' }}</p>
+                <p class="tuile__detail">sur {{ r.comptes.length }} compte{{ r.comptes.length > 1 ? 's' : '' }}</p>
+            </article>
+
+            <article class="tuile">
+                <p class="tuile__titre">Recettes du mois</p>
+                <p class="tuile__valeur montant">{{ r.recettes | currency:'EUR' }}</p>
+                @if (variationRecettes(); as v) {
+                    <p class="tuile__detail" [class.tuile__detail--bien]="v.favorable" [class.tuile__detail--mal]="!v.favorable">
+                        <span aria-hidden="true">{{ v.hausse ? '▲' : '▼' }}</span>
+                        <span class="montant">{{ v.hausse ? '+' : '−' }}{{ v.ecart | currency:'EUR' }}</span> vs {{ moisPrecedentNom() }}
+                    </p>
+                } @else {
+                    <p class="tuile__detail">pas de données en {{ moisPrecedentNom() }}</p>
+                }
+            </article>
+
+            <article class="tuile">
+                <p class="tuile__titre">Dépenses du mois</p>
+                <p class="tuile__valeur montant">{{ r.depenses | currency:'EUR' }}</p>
+                @if (variationDepenses(); as v) {
+                    <p class="tuile__detail" [class.tuile__detail--bien]="v.favorable" [class.tuile__detail--mal]="!v.favorable">
+                        <span aria-hidden="true">{{ v.hausse ? '▲' : '▼' }}</span>
+                        <span class="montant">{{ v.hausse ? '+' : '−' }}{{ v.ecart | currency:'EUR' }}</span> vs {{ moisPrecedentNom() }}
+                    </p>
+                } @else {
+                    <p class="tuile__detail">pas de données en {{ moisPrecedentNom() }}</p>
+                }
+            </article>
+
+            <article class="tuile">
+                <p class="tuile__titre">Économies du mois</p>
+                <p class="tuile__valeur montant" [class.tuile__valeur--negatif]="soldeDuMois() < 0">
+                    {{ soldeDuMois() > 0 ? '+' : '' }}{{ soldeDuMois() | currency:'EUR' }}
+                </p>
+                <p class="tuile__detail">
+                    @if (tauxEpargne() !== null && soldeDuMois() >= 0) {
+                        {{ tauxEpargne() }} % des recettes mis de côté
+                    } @else if (soldeDuMois() < 0) {
+                        dépenses supérieures aux recettes
+                    } @else {
+                        recettes − dépenses, hors virements entre comptes
+                    }
+                </p>
+            </article>
+
+            <a class="tuile tuile--lien" routerLink="/rangement">
+                <p class="tuile__titre">À ranger</p>
+                <p class="tuile__valeur">{{ r.nbARanger }}</p>
+                <p class="tuile__detail">{{ r.nbARanger === 0 ? 'tout est rangé' : 'transactions sans catégorie →' }}</p>
+            </a>
+        </section>
+
+        @if (r.nbVirementsInternes > 0) {
+            <p class="dashboard__note">
+                {{ r.nbVirementsInternes / 2 }} virement{{ r.nbVirementsInternes > 2 ? 's' : '' }} entre tes comptes
+                ignoré{{ r.nbVirementsInternes > 2 ? 's' : '' }} dans les recettes et dépenses ce mois-ci.
+            </p>
+        }
+
+        <div class="grille">
+            <!-- Évolution -->
+            <section class="carte carte--large">
+                <h2 class="carte__titre">Recettes et dépenses par mois</h2>
+                <app-graphique-recettes-depenses [evolution]="r.evolution" [moisSelectionne]="moisSelectionne()"
+                                                 (choisirMois)="allerA($event.annee, $event.mois)" />
+            </section>
+
+            <!-- Dépenses par catégorie -->
+            <section class="carte">
+                <h2 class="carte__titre">Dépenses par catégorie</h2>
+                @if (r.depensesParCategorie.length === 0 && r.depensesNonRangees === 0) {
+                    <p class="carte__vide">Aucune dépense ce mois-ci.</p>
+                } @else {
+                    <ul class="categories">
+                        @for (c of r.depensesParCategorie; track c.id) {
+                            <li class="categories__ligne">
+                                <div class="categories__texte">
+                                    <a class="categories__nom" [routerLink]="['/categories', c.id]">{{ c.nom }}</a>
+                                    <span class="categories__montant montant">
+                                        {{ c.montant | currency:'EUR' }}
+                                        @if (c.budget !== null) {
+                                            <span class="categories__budget">/ {{ c.budget | currency:'EUR':'symbol':'1.0-0' }}</span>
+                                        }
+                                    </span>
+                                </div>
+                                <div class="categories__piste">
+                                    <div class="categories__barre" [style.width.%]="largeur(c.montant)"></div>
+                                    @if (c.budget !== null) {
+                                        <div class="categories__repere" [style.left.%]="largeur(c.budget)" title="Budget"></div>
+                                    }
+                                </div>
+                                @if (depassement(c) > 0) {
+                                    <p class="categories__alerte"><span aria-hidden="true">⚠</span> Budget dépassé de <span class="montant">{{ depassement(c) | currency:'EUR' }}</span></p>
+                                }
+                            </li>
+                        }
+                        @if (r.depensesNonRangees > 0) {
+                            <li class="categories__ligne">
+                                <div class="categories__texte">
+                                    <a class="categories__nom categories__nom--neutre" routerLink="/rangement">Non rangées</a>
+                                    <span class="categories__montant montant">{{ r.depensesNonRangees | currency:'EUR' }}</span>
+                                </div>
+                                <div class="categories__piste">
+                                    <div class="categories__barre categories__barre--neutre" [style.width.%]="largeur(r.depensesNonRangees)"></div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <!-- Comptes -->
+            <section class="carte">
+                <h2 class="carte__titre">Mes comptes</h2>
+                @if (r.comptes.length === 0) {
+                    <p class="carte__vide">Aucun compte : importe un relevé (.xlsx) pour commencer.</p>
+                } @else {
+                    <ul class="comptes">
+                        @for (c of r.comptes; track c.id) {
+                            <li class="comptes__ligne">
+                                <div>
+                                    <p class="comptes__nom">{{ nomCourt(c.nom) }}</p>
+                                    <p class="comptes__detail">{{ c.banque }}@if (numero(c.nom); as n) { · {{ n }} }</p>
+                                </div>
+                                <p class="comptes__solde montant" [class.comptes__solde--negatif]="c.solde < 0">{{ c.solde | currency:'EUR' }}</p>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+
+            <!-- Bilan du mois -->
+            <section class="carte carte--large">
+                <div class="bilan__entete">
+                    <h2 class="carte__titre">Bilan de {{ titreMois() }}</h2>
+                    <a class="carte__lien bilan__tous" routerLink="/bilans">Tous les bilans →</a>
+                </div>
+                <textarea class="bilan__texte" rows="4" maxlength="4000" [(ngModel)]="texteBilan"
+                          (ngModelChange)="bilanModifie.set(true)"
+                          placeholder="Comment s'est passé le mois ? Pourquoi c'est positif ou négatif, ce qui a coûté cher, ce que tu veux changer le mois prochain…"
+                          aria-label="Bilan du mois"></textarea>
+                <div class="bilan__actions">
+                    <span class="bilan__etat" role="status">
+                        @if (etatBilan(); as etat) { {{ etat }} }
+                    </span>
+                    <button type="button" class="bilan__enregistrer" [disabled]="!bilanModifie() || isSavingBilan()"
+                            (click)="onEnregistrerBilan()">
+                        {{ isSavingBilan() ? 'Enregistrement…' : 'Enregistrer' }}
+                    </button>
+                </div>
+            </section>
+
+            <!-- Dernières opérations -->
+            <section class="carte">
+                <h2 class="carte__titre">Dernières opérations</h2>
+                @if (r.dernieresOperations.length === 0) {
+                    <p class="carte__vide">Aucune opération.</p>
+                } @else {
+                    <ul class="operations">
+                        @for (o of r.dernieresOperations; track o.id) {
+                            <li class="operations__ligne">
+                                <span class="operations__date">{{ o.date | date:'d MMM' }}</span>
+                                <div class="operations__texte">
+                                    <p class="operations__libelle" [title]="o.libelle">{{ o.libelle }}</p>
+                                    <p class="operations__detail">
+                                        {{ o.categorie ?? 'À ranger' }} · {{ nomCourt(o.compte) }}
+                                    </p>
+                                </div>
+                                <span class="operations__montant montant" [class.operations__montant--positif]="o.montant > 0">
+                                    {{ o.montant > 0 ? '+' : '' }}{{ o.montant | currency:'EUR' }}
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                    <a class="carte__lien" routerLink="/transactions">Toutes les transactions →</a>
+                }
+            </section>
+        </div>
+    } @else if (isLoading()) {
+        <p class="carte__vide">Chargement…</p>
+    }
+</div>

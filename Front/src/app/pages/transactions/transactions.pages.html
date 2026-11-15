@@ -1,0 +1,116 @@
+<div class="transactions-filters">
+    <select class="transactions-filters__select"
+        (change)="onYearChange($any($event.target).value ? +$any($event.target).value : null)">
+        <option value="" [selected]="selectedYear() === null">Toutes les années</option>
+        @for (year of availableYears(); track year) {
+        <option [value]="year" [selected]="selectedYear() === year">{{ year }}</option>
+        }
+    </select>
+
+    @if (selectedYear() !== null) {
+    <select class="transactions-filters__select"
+        (change)="onMonthChange($any($event.target).value ? +$any($event.target).value : null)">
+        <option value="" [selected]="selectedMonth() === null">Tous les mois</option>
+        @for (month of availableMonths(); track month) {
+        <option [value]="month" [selected]="selectedMonth() === month">{{ moisNoms[month - 1] }}</option>
+        }
+    </select>
+    }
+
+    @if (selectedMonth() !== null) {
+    <select class="transactions-filters__select"
+        (change)="onDayChange($any($event.target).value ? +$any($event.target).value : null)">
+        <option value="" [selected]="selectedDay() === null">Tous les jours</option>
+        @for (day of availableDays(); track day) {
+        <option [value]="day" [selected]="selectedDay() === day">{{ day }}</option>
+        }
+    </select>
+    }
+
+    @if (selectedYear() !== null) {
+    <button type="button" class="transactions-filters__reset" (click)="resetFilters()">Réinitialiser</button>
+    }
+
+    @if (!formulaireOuvert()) {
+    <button type="button" class="transactions-filters__ajouter" (click)="ouvrirFormulaire()">+ Ajouter une transaction</button>
+    }
+</div>
+
+@if (formulaireOuvert()) {
+<form class="ajout" (ngSubmit)="onAjouter()">
+    <h2 class="ajout__titre">Nouvelle transaction</h2>
+    <div class="ajout__grille">
+        <label class="ajout__champ">
+            <span>Date</span>
+            <input type="date" name="date" required [(ngModel)]="nouvelle.date" />
+        </label>
+        <label class="ajout__champ">
+            <span>Sens</span>
+            <select name="sens" [ngModel]="nouvelle.sens" (ngModelChange)="onChangerSens($event)">
+                <option value="DEPENSE">Dépense</option>
+                <option value="RECETTE">Recette</option>
+            </select>
+        </label>
+        <label class="ajout__champ">
+            <span>Montant (€)</span>
+            <input type="number" name="montant" min="0.01" step="0.01" placeholder="0,00" required [(ngModel)]="nouvelle.montant" />
+        </label>
+        <label class="ajout__champ ajout__champ--large">
+            <span>Libellé</span>
+            <input type="text" name="libelle" placeholder="Ex : cours particuliers, marché…" required [(ngModel)]="nouvelle.libelle" />
+        </label>
+        <label class="ajout__champ">
+            <span>Compte</span>
+            <select name="compteId" [(ngModel)]="nouvelle.compteId">
+                <option [ngValue]="null">Espèces (hors banque)</option>
+                @for (compte of comptes(); track compte.id) {
+                <option [ngValue]="compte.id">{{ compte.nom }}</option>
+                }
+            </select>
+        </label>
+        <label class="ajout__champ">
+            <span>Catégorie (facultatif)</span>
+            <select name="categorieId" [(ngModel)]="nouvelle.categorieId">
+                <option [ngValue]="null">À ranger plus tard</option>
+                @for (categorie of categoriesDuSens(); track categorie.id) {
+                <option [ngValue]="categorie.id">{{ categorie.nom }}</option>
+                }
+            </select>
+        </label>
+        <label class="ajout__champ ajout__champ--large">
+            <span>Note (facultatif)</span>
+            <input type="text" name="note" maxlength="500" [(ngModel)]="nouvelle.note" />
+        </label>
+        <label class="ajout__case">
+            <input type="checkbox" name="black" [(ngModel)]="nouvelle.black" />
+            Black
+        </label>
+    </div>
+
+    @if (erreurAjout()) {
+    <p class="ajout__erreur" role="alert">{{ erreurAjout() }}</p>
+    }
+
+    <div class="ajout__actions">
+        <button type="button" class="transactions-filters__reset" (click)="formulaireOuvert.set(false)">Annuler</button>
+        <button type="submit" class="ajout__valider" [disabled]="isSaving()">{{ isSaving() ? 'Ajout…' : 'Ajouter' }}</button>
+    </div>
+</form>
+}
+
+@if (errorMessage()) {
+<p class="ajout__erreur" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (isLoading()) {
+<p>Chargement des transactions...</p>
+}
+<div class="transactions-list">
+    @for (transaction of allTransactions(); track trackById($index, transaction)) {
+    <app-widget-transaction [transaction]="transaction" (changerBlack)="onChangerBlack(transaction, $event)"
+                            (supprimer)="onSupprimer(transaction)"></app-widget-transaction>
+    }
+    @if (allTransactions().length === 0) {
+    <p class="transactions-list__empty">Aucune transaction pour cette période.</p>
+    }
+</div>

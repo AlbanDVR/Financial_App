@@ -1,0 +1,220 @@
+/*
+ * Thèmes de l'application (choix dans Profil > Apparence, voir ThemeService).
+ * Le thème est posé sur <html data-theme="...">. Les composants n'utilisent que ces variables.
+ */
+:root {
+  --topbar-height: 60px;
+  --sidebar-width: 220px;
+}
+
+:root,
+[data-theme="foret"] {
+  color-scheme: light;
+  --color-bg: #f4f4f4;
+  --color-surface: #ffffff;
+  --color-primary: #2f6f4f;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: color-mix(in srgb, #2f6f4f 18%, transparent);
+  --color-text: #1f2933;
+  --color-text-muted: #646b78;
+  --color-border: #e2e5e9;
+  --color-danger: #c0392b;
+  --color-danger-soft: color-mix(in srgb, #c0392b 22%, transparent);
+  --color-success: #006300;
+  --serie-recette: #2a78d6;
+  --serie-depense: #eb6834;
+  --grille: #e1e0d9;
+  --axe-base: #c3c2b7;
+}
+
+[data-theme="ocean"] {
+  color-scheme: light;
+  --color-bg: #f5f8fc;
+  --color-surface: #ffffff;
+  --color-primary: #2563eb;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: color-mix(in srgb, #2563eb 18%, transparent);
+  --color-text: #0f1b2d;
+  --color-text-muted: #5b6b82;
+  --color-border: #dde5f0;
+  --color-danger: #c62828;
+  --color-danger-soft: color-mix(in srgb, #c62828 22%, transparent);
+  --color-success: #0b6e3a;
+  --serie-recette: #2a78d6;
+  --serie-depense: #eb6834;
+  --grille: #e3e9f2;
+  --axe-base: #c3cddb;
+}
+
+[data-theme="nuit"] {
+  color-scheme: dark;
+  --color-bg: #1a1d23;
+  --color-surface: #23272f;
+  --color-primary: #34d399;
+  --color-on-primary: #0b1f17;
+  --color-primary-soft: color-mix(in srgb, #34d399 18%, transparent);
+  --color-text: #e7eaee;
+  --color-text-muted: #9aa3af;
+  --color-border: #343a45;
+  --color-danger: #f26d6d;
+  --color-danger-soft: color-mix(in srgb, #f26d6d 22%, transparent);
+  --color-success: #4ade80;
+  --serie-recette: #3987e5;
+  --serie-depense: #d95926;
+  --grille: #2f343d;
+  --axe-base: #454b57;
+}
+
+[data-theme="minuit"] {
+  color-scheme: dark;
+  --color-bg: #14121f;
+  --color-surface: #1e1b2e;
+  --color-primary: #a78bfa;
+  --color-on-primary: #1a1033;
+  --color-primary-soft: color-mix(in srgb, #a78bfa 18%, transparent);
+  --color-text: #ece9f6;
+  --color-text-muted: #a39fb8;
+  --color-border: #312c47;
+  --color-danger: #f26d6d;
+  --color-danger-soft: color-mix(in srgb, #f26d6d 22%, transparent);
+  --color-success: #4ade80;
+  --serie-recette: #3987e5;
+  --serie-depense: #d95926;
+  --grille: #2b2740;
+  --axe-base: #433d5c;
+}
+
+[data-theme="sable"] {
+  color-scheme: light;
+  --color-bg: #f7f3ec;
+  --color-surface: #fffdf8;
+  --color-primary: #a9512d;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: color-mix(in srgb, #a9512d 18%, transparent);
+  --color-text: #2d241c;
+  --color-text-muted: #6f6355;
+  --color-border: #e8dfd1;
+  --color-danger: #b3261e;
+  --color-danger-soft: color-mix(in srgb, #b3261e 22%, transparent);
+  --color-success: #2f6b1f;
+  --serie-recette: #2a78d6;
+  --serie-depense: #eb6834;
+  --grille: #ece4d6;
+  --axe-base: #d3c7b4;
+}
+
+[data-theme="graphite"] {
+  color-scheme: light;
+  --color-bg: #fafafa;
+  --color-surface: #ffffff;
+  --color-primary: #111111;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: color-mix(in srgb, #111111 18%, transparent);
+  --color-text: #111111;
+  --color-text-muted: #6b6b6b;
+  --color-border: #e5e5e5;
+  --color-danger: #c62828;
+  --color-danger-soft: color-mix(in srgb, #c62828 22%, transparent);
+  --color-success: #1b6e2e;
+  --serie-recette: #2a78d6;
+  --serie-depense: #eb6834;
+  --grille: #ececec;
+  --axe-base: #c9c9c9;
+}
+
+[data-theme="lavande"] {
+  color-scheme: light;
+  --color-bg: #f6f4fb;
+  --color-surface: #ffffff;
+  --color-primary: #6d5bb8;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: color-mix(in srgb, #6d5bb8 18%, transparent);
+  --color-text: #2a2540;
+  --color-text-muted: #6a6483;
+  --color-border: #e6e1f3;
+  --color-danger: #c0392b;
+  --color-danger-soft: color-mix(in srgb, #c0392b 22%, transparent);
+  --color-success: #2e7d4f;
+  --serie-recette: #2a78d6;
+  --serie-depense: #eb6834;
+  --grille: #ebe7f5;
+  --axe-base: #cdc6e2;
+}
+
+[data-theme="corail"] {
+  color-scheme: light;
+  --color-bg: #fdf7f5;
+  --color-surface: #ffffff;
+  --color-primary: #c4412d;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: color-mix(in srgb, #c4412d 18%, transparent);
+  --color-text: #2b1f1d;
+  --color-text-muted: #7d6a66;
+  --color-border: #f1e1dc;
+  --color-danger: #b3261e;
+  --color-danger-soft: color-mix(in srgb, #b3261e 22%, transparent);
+  --color-success: #2f7a3a;
+  --serie-recette: #2a78d6;
+  --serie-depense: #eb6834;
+  --grille: #f3e6e1;
+  --axe-base: #dccbc5;
+}
+
+[data-theme="ardoise"] {
+  color-scheme: dark;
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-primary: #22d3ee;
+  --color-on-primary: #06202a;
+  --color-primary-soft: color-mix(in srgb, #22d3ee 18%, transparent);
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+  --color-border: #334155;
+  --color-danger: #f87171;
+  --color-danger-soft: color-mix(in srgb, #f87171 22%, transparent);
+  --color-success: #4ade80;
+  --serie-recette: #3987e5;
+  --serie-depense: #d95926;
+  --grille: #2b3a52;
+  --axe-base: #475569;
+}
+
+[data-theme="contraste"] {
+  color-scheme: light;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-primary: #0040dd;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: color-mix(in srgb, #0040dd 18%, transparent);
+  --color-text: #000000;
+  --color-text-muted: #333333;
+  --color-border: #1a1a1a;
+  --color-danger: #b00020;
+  --color-danger-soft: color-mix(in srgb, #b00020 22%, transparent);
+  --color-success: #006300;
+  --serie-recette: #2a78d6;
+  --serie-depense: #eb6834;
+  --grille: #bdbdbd;
+  --axe-base: #000000;
+}
+
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+/* Mode discret (œil de la barre du haut) : les éléments marqués .montant sont floutés */
+.mode-discret .montant {
+  filter: blur(0.45em);
+  user-select: none;
+}

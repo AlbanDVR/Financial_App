@@ -1,0 +1,67 @@
+<a class="retour" routerLink="/categories">← Catégories</a>
+
+@if (categorie(); as categorie) {
+<div class="entete">
+    <h1 class="entete__titre">{{ categorie.nom }}</h1>
+    <span class="entete__type">{{ categorie.type === 'DEPENSE' ? 'Dépenses' : 'Recettes' }}</span>
+</div>
+}
+
+<div class="filtres">
+    <div class="periode">
+        <button type="button" class="periode__fleche" aria-label="Mois précédent" (click)="moisPrecedent()">‹</button>
+        <span class="periode__libelle">{{ periode() }}</span>
+        <button type="button" class="periode__fleche" aria-label="Mois suivant" (click)="moisSuivant()">›</button>
+    </div>
+
+    <input class="filtres__mois" type="month" aria-label="Choisir un mois" [value]="valeurMois()"
+        (change)="onChoisirMois($any($event.target).value)" />
+
+    <button type="button" class="filtres__lien" (click)="moisActuel()">Mois actuel</button>
+    <button type="button" class="filtres__lien" [class.filtres__lien--actif]="mois() === null"
+        (click)="toutePeriode()">Toute la période</button>
+
+    <input class="filtres__recherche" type="search" placeholder="Rechercher (libellé, note, montant)"
+        [value]="recherche()" (input)="recherche.set($any($event.target).value)" />
+</div>
+
+@if (errorMessage()) {
+<p class="erreur">{{ errorMessage() }}</p>
+}
+
+<div class="resume">
+    <span>{{ transactionsFiltrees().length }} transaction(s)</span>
+    <span class="resume__total" [class.resume__total--negatif]="total() < 0">{{ total() | number:'1.2-2' }} €</span>
+    @if (mois() !== null && categorie()?.budgetMensuel; as budget) {
+    <span class="resume__budget">sur un budget de {{ budget | number:'1.2-2' }} €</span>
+    }
+</div>
+
+@if (isLoading()) {
+<p>Chargement...</p>
+}
+@else {
+<div class="liste">
+    @for (transaction of transactionsFiltrees(); track transaction.id) {
+    <div class="ligne">
+        <span class="ligne__date">{{ transaction.date | date:'dd/MM/yyyy' }}</span>
+        <span class="ligne__libelle" [title]="transaction.libelle">{{ transaction.libelle }}</span>
+        <input class="ligne__note" type="text" placeholder="Ajouter une note" aria-label="Note"
+            [value]="transaction.note ?? ''" (change)="onModifierNote(transaction, $any($event.target).value)" />
+        <span class="ligne__montant" [class.ligne__montant--negatif]="transaction.montant < 0">
+            {{ transaction.montant | number:'1.2-2' }} €
+        </span>
+        <app-choix-categorie [categories]="categoriesDuSens()" [valeur]="categorieId()"
+            optionVide="Retirer (à ranger)" (valeurChange)="onChangerCategorie(transaction, $event)" />
+    </div>
+    }
+    @if (transactionsFiltrees().length === 0) {
+    <p class="vide">
+        Aucune transaction{{ recherche() ? ' pour cette recherche' : '' }}.
+        @if (recherche() && mois() !== null) {
+        <button type="button" class="filtres__lien" (click)="toutePeriode()">Chercher sur toute la période</button>
+        }
+    </p>
+    }
+</div>
+}

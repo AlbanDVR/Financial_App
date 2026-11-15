@@ -1,0 +1,8 @@
+<label class="import-button">
+    {{ isLoading() ? 'Import en cours...' : 'Importer un relevé (.xlsx)' }}
+    <input type="file" accept=".xlsx" (change)="onFileSelected($event)" [disabled]="isLoading()" hidden />
+</label>
+
+@if (errorMessage()) {
+<p class="error">{{ errorMessage() }}</p>
+}

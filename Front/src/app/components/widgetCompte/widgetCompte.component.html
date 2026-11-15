@@ -1,0 +1,11 @@
+<div class="widget-compte">
+
+    <div class="widget-compte__header">
+        <span class="widget-compte__banque">{{ compte().banque }}</span>
+        <span class="widget-compte__nom">{{ compte().nom }}</span>
+    </div>
+    
+    <div class="widget-compte__solde montant" [class.widget-compte__solde--negative]="compte().solde < 0">
+        {{ compte().solde | number:'1.2-2' }} €
+    </div>
+</div>

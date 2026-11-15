@@ -1,0 +1,183 @@
+.widget-categorie {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1.25rem 0.85rem 0.75rem;
+  margin-bottom: 0.75rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  }
+}
+
+.widget-categorie__poignee {
+  flex-shrink: 0;
+  color: var(--color-border);
+  font-size: 0.9rem;
+  letter-spacing: -0.15em;
+  cursor: grab;
+  user-select: none;
+
+  .widget-categorie:hover & {
+    color: var(--color-text-muted);
+  }
+}
+
+// Jauge circulaire : part du budget mensuel consommée
+.jauge {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.jauge__svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.jauge__piste,
+.jauge__arc {
+  fill: none;
+  stroke-width: 4;
+}
+
+.jauge__piste {
+  stroke: var(--color-primary-soft);
+}
+
+.jauge__arc {
+  stroke: var(--color-primary);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.3s ease;
+}
+
+.jauge__texte {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.jauge--depasse {
+  .jauge__piste {
+    stroke: var(--color-danger-soft);
+  }
+
+  .jauge__arc {
+    stroke: var(--color-danger);
+  }
+}
+
+.widget-categorie__infos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.widget-categorie__nom {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-text);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+}
+
+.widget-categorie__detail {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.widget-categorie__alerte {
+  margin-left: 0.4rem;
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.widget-categorie__input {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1rem;
+
+  &--nom {
+    max-width: 18rem;
+  }
+
+  &--budget {
+    flex-shrink: 0;
+    width: 9rem;
+  }
+}
+
+.widget-categorie__budget {
+  flex-shrink: 0;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-border);
+    background-color: var(--color-bg);
+  }
+
+  &--vide {
+    font-weight: 400;
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+}
+
+.widget-categorie__action {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--color-bg);
+    color: var(--color-primary);
+  }
+
+  &--supprimer:hover {
+    color: var(--color-danger);
+  }
+}

@@ -1,0 +1,22 @@
+<div class="widget-transaction" [class.widget-transaction--black]="transaction().black">
+    <span class="widget-transaction__date">{{ transaction().date | date:'dd/MM/yyyy' }}</span>
+    <span class="widget-transaction__libelle">
+        <span class="widget-transaction__texte" [title]="transaction().libelle">{{ transaction().libelle }}</span>
+        @if (transaction().manuelle) {
+            <span class="widget-transaction__badge" title="Ajoutée à la main">manuelle</span>
+        }
+    </span>
+    <span class="widget-transaction__montant" [class.widget-transaction__montant--negative]="transaction().montant < 0">
+        {{ transaction().montant | number:'1.2-2' }} €
+    </span>
+    <label class="widget-transaction__black" [title]="transaction().black ? 'Transaction au black' : 'Marquer comme black'">
+        <input type="checkbox" [checked]="transaction().black" (change)="changerBlack.emit($any($event.target).checked)" />
+        Black
+    </label>
+    @if (transaction().manuelle) {
+        <button type="button" class="widget-transaction__supprimer" title="Supprimer cette transaction"
+                aria-label="Supprimer cette transaction" (click)="supprimer.emit()">✕</button>
+    } @else {
+        <span></span>
+    }
+</div>

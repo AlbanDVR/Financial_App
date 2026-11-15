@@ -1,0 +1,71 @@
+<div class="graphique">
+    <div class="graphique__entete">
+        <ul class="graphique__legende" aria-label="Légende">
+            <li><span class="graphique__pastille graphique__pastille--recette"></span>Recettes</li>
+            <li><span class="graphique__pastille graphique__pastille--depense"></span>Dépenses</li>
+        </ul>
+        <button type="button" class="graphique__bascule" (click)="vueTableau.set(!vueTableau())">
+            {{ vueTableau() ? 'Voir le graphique' : 'Voir le tableau' }}
+        </button>
+    </div>
+
+    @if (vueTableau()) {
+        <table class="graphique__tableau">
+            <thead>
+                <tr><th>Mois</th><th>Recettes</th><th>Dépenses</th><th>Économies</th></tr>
+            </thead>
+            <tbody>
+                @for (m of mois(); track m.annee + '-' + m.mois) {
+                    <tr [class.graphique__ligne--choisie]="estSelectionne(m)">
+                        <td>{{ nomMois(m) }}</td>
+                        <td class="montant">{{ m.recettes | currency:'EUR' }}</td>
+                        <td class="montant">{{ m.depenses | currency:'EUR' }}</td>
+                        <td class="montant">{{ m.recettes - m.depenses | currency:'EUR' }}</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    } @else {
+        <div class="graphique__zone">
+            <svg [attr.viewBox]="'0 0 ' + largeur() + ' ' + hauteur" [attr.width]="largeur()" [attr.height]="hauteur" role="img"
+                 aria-label="Recettes et dépenses par mois. Le détail est disponible avec « Voir le tableau ».">
+                @for (g of graduations(); track g.valeur) {
+                    <line class="graphique__grille" [class.graphique__grille--base]="g.valeur === 0"
+                          [attr.x1]="marge.gauche" [attr.x2]="largeur() - marge.droite" [attr.y1]="g.y" [attr.y2]="g.y" />
+                    <text class="graphique__axe montant" [attr.x]="marge.gauche - 8" [attr.y]="g.y" text-anchor="end" dominant-baseline="middle">
+                        {{ libelleAxe(g.valeur) }}
+                    </text>
+                }
+
+                @for (c of colonnes(); track c.mois.annee + '-' + c.mois.mois; let i = $index) {
+                    <g class="graphique__colonne" tabindex="0" role="button"
+                       [class.graphique__colonne--survolee]="survole() === i"
+                       [attr.aria-label]="nomMois(c.mois) + ' : recettes ' + (c.mois.recettes | currency:'EUR') + ', dépenses ' + (c.mois.depenses | currency:'EUR')"
+                       (pointerenter)="survole.set(i)" (pointerleave)="survole.set(null)"
+                       (focus)="survole.set(i)" (blur)="survole.set(null)"
+                       (click)="choisirMois.emit({ annee: c.mois.annee, mois: c.mois.mois })"
+                       (keydown.enter)="choisirMois.emit({ annee: c.mois.annee, mois: c.mois.mois })">
+                        <!-- Zone de survol : toute la hauteur de la colonne, plus large que les barres -->
+                        <rect class="graphique__cible" [attr.x]="c.x" [attr.y]="marge.haut"
+                              [attr.width]="c.largeurColonne" [attr.height]="hauteur - marge.haut - marge.bas" />
+                        <path class="graphique__barre graphique__barre--recette" [attr.d]="c.recette.chemin" />
+                        <path class="graphique__barre graphique__barre--depense" [attr.d]="c.depense.chemin" />
+                        <text class="graphique__axe" [class.graphique__axe--choisi]="estSelectionne(c.mois)"
+                              [attr.x]="c.x + c.largeurColonne / 2" [attr.y]="hauteur - 8" text-anchor="middle">
+                            {{ c.libelle }}
+                        </text>
+                    </g>
+                }
+            </svg>
+
+            @if (infobulle(); as info) {
+                <div class="graphique__infobulle" [style.left]="info.gauche" [style.right]="info.droite" role="status">
+                    <p class="graphique__infobulle-titre">{{ info.titre }}</p>
+                    <p><span class="graphique__trait graphique__trait--recette"></span><strong class="montant">{{ info.mois.recettes | currency:'EUR' }}</strong> recettes</p>
+                    <p><span class="graphique__trait graphique__trait--depense"></span><strong class="montant">{{ info.mois.depenses | currency:'EUR' }}</strong> dépenses</p>
+                    <p class="graphique__infobulle-solde"><strong class="montant">{{ info.solde | currency:'EUR' }}</strong> économies</p>
+                </div>
+            }
+        </div>
+    }
+</div>

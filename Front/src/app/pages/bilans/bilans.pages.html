@@ -1,0 +1,36 @@
+<h1 class="bilans-titre">Bilans mensuels</h1>
+<p class="bilans-intro">Le bilan de chaque mois s'écrit en bas du tableau de bord.</p>
+
+@if (errorMessage()) {
+    <p class="bilans-erreur" role="alert">{{ errorMessage() }}</p>
+}
+
+@if (isLoading()) {
+    <p class="bilans-vide">Chargement…</p>
+} @else if (bilans().length === 0) {
+    <p class="bilans-vide">
+        Aucun bilan pour l'instant. <a routerLink="/dashboard">Écrire celui de ce mois →</a>
+    </p>
+} @else {
+    <ul class="bilans">
+        @for (b of bilans(); track b.annee + '-' + b.mois) {
+            <li class="bilan">
+                <div class="bilan__entete">
+                    <h2 class="bilan__mois">{{ titre(b) }}</h2>
+                    <a class="bilan__lien" routerLink="/dashboard" [queryParams]="{ annee: b.annee, mois: b.mois }">Voir / modifier →</a>
+                </div>
+                <dl class="bilan__chiffres">
+                    <div><dt>Recettes</dt><dd class="montant">{{ b.recettes | currency:'EUR' }}</dd></div>
+                    <div><dt>Dépenses</dt><dd class="montant">{{ b.depenses | currency:'EUR' }}</dd></div>
+                    <div>
+                        <dt>Économies</dt>
+                        <dd class="montant" [class.bilan__negatif]="economies(b) < 0" [class.bilan__positif]="economies(b) > 0">
+                            {{ economies(b) > 0 ? '+' : '' }}{{ economies(b) | currency:'EUR' }}
+                        </dd>
+                    </div>
+                </dl>
+                <p class="bilan__texte">{{ b.texte }}</p>
+            </li>
+        }
+    </ul>
+}

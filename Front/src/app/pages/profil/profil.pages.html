@@ -1,0 +1,55 @@
+<h1 class="profil-titre">Mon profil</h1>
+
+<form class="profil-form" (ngSubmit)="onEnregistrer()">
+    <label class="profil-form__label" for="username">Nom de profil</label>
+    <input id="username" name="username" class="profil-form__input" autocomplete="username"
+           [(ngModel)]="username" />
+
+    <label class="profil-form__label" for="nouveauMotDePasse">Nouveau mot de passe (laisser vide pour ne pas changer)</label>
+    <input id="nouveauMotDePasse" name="nouveauMotDePasse" type="password" class="profil-form__input"
+           autocomplete="new-password" [(ngModel)]="nouveauMotDePasse" />
+
+    <label class="profil-form__label" for="confirmation">Confirmer le nouveau mot de passe</label>
+    <input id="confirmation" name="confirmation" type="password" class="profil-form__input"
+           autocomplete="new-password" [(ngModel)]="confirmation" />
+
+    <hr class="profil-form__separateur" />
+
+    <label class="profil-form__label" for="motDePasseActuel">Mot de passe actuel (obligatoire)</label>
+    <input id="motDePasseActuel" name="motDePasseActuel" type="password" class="profil-form__input"
+           autocomplete="current-password" required [(ngModel)]="motDePasseActuel" />
+
+    @if (errorMessage()) {
+        <p class="profil-message profil-message--erreur" role="alert">{{ errorMessage() }}</p>
+    }
+    @if (infoMessage()) {
+        <p class="profil-message">{{ infoMessage() }}</p>
+    }
+
+    <button class="profil-form__submit" type="submit" [disabled]="isSaving()">
+        {{ isSaving() ? 'Enregistrement...' : 'Enregistrer' }}
+    </button>
+</form>
+
+<h2 class="profil-sous-titre">Apparence</h2>
+<div class="themes" role="radiogroup" aria-label="Style de l'application">
+    @for (t of themes; track t.id) {
+        <button type="button" class="theme" role="radio" [attr.aria-checked]="themeService.theme() === t.id"
+                [class.theme--actif]="themeService.theme() === t.id" (click)="themeService.choisir(t.id)">
+            <span class="theme__apercu" [style.background-color]="t.apercu[0]" aria-hidden="true">
+                <span class="theme__carte" [style.background-color]="t.apercu[1]">
+                    <span class="theme__barre" [style.background-color]="t.apercu[2]"></span>
+                    <span class="theme__ligne" [style.background-color]="t.sombre ? '#ffffff33' : '#00000022'"></span>
+                    <span class="theme__ligne theme__ligne--courte" [style.background-color]="t.sombre ? '#ffffff22' : '#00000014'"></span>
+                </span>
+            </span>
+            <span class="theme__nom">
+                {{ t.nom }}
+                @if (themeService.theme() === t.id) {
+                    <span class="theme__coche" aria-hidden="true">✓</span>
+                }
+            </span>
+            <span class="theme__description">{{ t.description }}</span>
+        </button>
+    }
+</div>

@@ -1,0 +1,149 @@
+.profil-titre {
+  font-size: 1.3rem;
+  margin: 0 0 1.25rem;
+}
+
+.profil-form {
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-surface);
+}
+
+.profil-form__label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.3rem;
+}
+
+.profil-form__input {
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.9rem;
+}
+
+.profil-form__separateur {
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: 0.25rem 0 1rem;
+}
+
+.profil-message {
+  font-size: 0.85rem;
+  margin: 0 0 1rem;
+  color: var(--color-primary);
+
+  &--erreur {
+    color: var(--color-danger);
+  }
+}
+
+.profil-form__submit {
+  padding: 0.55rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.9rem;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.profil-sous-titre {
+  font-size: 1.1rem;
+  margin: 2rem 0 0.75rem;
+}
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+  max-width: 860px;
+}
+
+.theme {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+
+  &--actif {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary);
+  }
+}
+
+.theme__apercu {
+  display: block;
+  height: 64px;
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #00000014;
+}
+
+.theme__carte {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 100%;
+  padding: 6px;
+  border-radius: 4px;
+}
+
+.theme__barre {
+  width: 45%;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.theme__ligne {
+  height: 5px;
+  border-radius: 3px;
+
+  &--courte {
+    width: 60%;
+  }
+}
+
+.theme__nom {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.theme__coche {
+  color: var(--color-primary);
+}
+
+.theme__description {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}

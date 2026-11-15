@@ -1,0 +1,20 @@
+<div class="login">
+    <form class="login__card" (ngSubmit)="onConnexion()">
+        <img class="login__logo" src="logo.png" alt="" />
+        <h1 class="login__titre">Connexion</h1>
+
+        <label class="login__label" for="username">Identifiant</label>
+        <input id="username" name="username" class="login__input" type="text" autocomplete="username" autofocus required [(ngModel)]="username" />
+
+        <label class="login__label" for="password">Mot de passe</label>
+        <input id="password" name="password" class="login__input" type="password" autocomplete="current-password" required [(ngModel)]="password" />
+
+        @if (errorMessage()) {
+            <p class="login__error" role="alert">{{ errorMessage() }}</p>
+        }
+
+        <button class="login__submit" type="submit" [disabled]="isLoading()">
+            {{ isLoading() ? 'Connexion...' : 'Se connecter' }}
+        </button>
+    </form>
+</div>

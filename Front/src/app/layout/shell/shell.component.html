@@ -1,0 +1,9 @@
+<app-topbar/>
+
+<div class="layout">
+    <app-sidebar/>
+
+    <main class="main" [class.mode-discret]="masquerIci()">
+        <router-outlet/>
+    </main>
+</div>

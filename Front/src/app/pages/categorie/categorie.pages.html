@@ -1,0 +1,55 @@
+<form class="categorie-form" (ngSubmit)="onCreer()">
+    <select class="categorie-form__input" name="type" [(ngModel)]="nouveauType" [disabled]="isCreating()">
+        <option value="DEPENSE">Dépense</option>
+        <option value="RECETTE">Recette</option>
+    </select>
+
+    <input class="categorie-form__input" type="text" name="nom" placeholder="Nom" [(ngModel)]="nouveauNom"
+        [disabled]="isCreating()" required />
+
+    @if (nouveauType === 'DEPENSE') {
+    <input class="categorie-form__input categorie-form__input--budget" type="number" name="budget"
+        placeholder="Budget (facultatif)" min="0" step="0.01" [(ngModel)]="nouveauBudget" [disabled]="isCreating()" />
+    }
+
+    <button type="submit" class="categorie-form__submit" [disabled]="isCreating()">
+        {{ isCreating() ? 'Création...' : 'Ajouter' }}
+    </button>
+</form>
+
+@if (errorMessage()) {
+<p class="categorie-form__error">{{ errorMessage() }}</p>
+}
+
+@if (isLoading()) {
+<p>Chargement des catégories...</p>
+}
+@else {
+<h2 class="categories-titre">Dépenses <span class="categories-titre__mois">· {{ moisCourant }}</span></h2>
+@for (categorie of depenses(); track categorie.id) {
+<ng-container *ngTemplateOutlet="ligne; context: { $implicit: categorie }"></ng-container>
+}
+@if (depenses().length === 0) {
+<p class="categories-empty">Aucune catégorie de dépenses.</p>
+}
+
+<h2 class="categories-titre">Recettes <span class="categories-titre__mois">· {{ moisCourant }}</span></h2>
+@for (categorie of recettes(); track categorie.id) {
+<ng-container *ngTemplateOutlet="ligne; context: { $implicit: categorie }"></ng-container>
+}
+@if (recettes().length === 0) {
+<p class="categories-empty">Aucune catégorie de recettes.</p>
+}
+}
+
+<ng-template #ligne let-categorie>
+    <div class="glissable" draggable="true" [class.glissable--glissee]="glissee() === categorie.id"
+        [class.glissable--au-dessus]="survolee() === categorie.id && glissee() !== categorie.id && !dessous(categorie)"
+        [class.glissable--en-dessous]="survolee() === categorie.id && glissee() !== categorie.id && dessous(categorie)"
+        (dragstart)="onDragStart($event, categorie)" (dragover)="onDragOver($event, categorie)"
+        (drop)="onDrop($event, categorie)" (dragend)="onDragEnd()">
+        <app-widget-categorie [categorie]="categorie" [montantMois]="montantMois(categorie)"
+            (supprimer)="onSupprimer($event)" (modifierBudget)="onModifierBudget($event)"
+            (renommer)="onRenommer($event)"></app-widget-categorie>
+    </div>
+</ng-template>

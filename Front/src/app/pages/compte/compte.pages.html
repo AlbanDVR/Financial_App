@@ -1,0 +1,11 @@
+@if (isLoading()) {
+    <p>Chargement des comptes...</p>
+}
+@else {
+    @for (compte of allComptes(); track trackById($index, compte)) {
+        <app-widget-compte [compte]="compte"></app-widget-compte>
+    }
+    @if (allComptes().length === 0) {
+    <p class="compte_empty">Aucun compte pour cette période.</p>
+    }
+}

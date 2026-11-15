@@ -1,0 +1,187 @@
+:host {
+  display: block;
+  --texte-axe: var(--color-text-muted);
+}
+
+.graphique__entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.graphique__legende {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--color-text);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+}
+
+.graphique__pastille {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+
+  &--recette { background-color: var(--serie-recette); }
+  &--depense { background-color: var(--serie-depense); }
+}
+
+.graphique__bascule {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-primary);
+    background-color: var(--color-bg);
+  }
+}
+
+.graphique__zone {
+  position: relative;
+
+  svg {
+    display: block;
+    overflow: visible;
+  }
+}
+
+.graphique__grille {
+  stroke: var(--grille);
+  stroke-width: 1;
+
+  &--base {
+    stroke: var(--axe-base);
+  }
+}
+
+.graphique__axe {
+  fill: var(--texte-axe);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+
+  &--choisi {
+    fill: var(--color-text);
+    font-weight: 700;
+  }
+}
+
+.graphique__colonne {
+  cursor: pointer;
+  outline: none;
+
+  &:focus-visible .graphique__cible {
+    stroke: var(--color-primary);
+    stroke-width: 1.5;
+  }
+}
+
+.graphique__cible {
+  fill: transparent;
+  rx: 4;
+}
+
+.graphique__colonne--survolee .graphique__cible {
+  fill: color-mix(in srgb, var(--color-text) 5%, transparent);
+}
+
+.graphique__barre {
+  transition: opacity 0.15s ease;
+
+  &--recette { fill: var(--serie-recette); }
+  &--depense { fill: var(--serie-depense); }
+}
+
+.graphique__colonne--survolee .graphique__barre {
+  opacity: 0.85;
+}
+
+.graphique__infobulle {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  min-width: 170px;
+  margin: 0 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-surface);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.15rem 0;
+  }
+
+  strong {
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.graphique__infobulle-titre {
+  color: var(--color-text);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.graphique__infobulle-solde {
+  padding-top: 0.25rem;
+  margin-top: 0.3rem !important;
+  border-top: 1px solid var(--color-border);
+}
+
+.graphique__trait {
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+
+  &--recette { background-color: var(--serie-recette); }
+  &--depense { background-color: var(--serie-depense); }
+}
+
+.graphique__tableau {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+
+  th, td {
+    padding: 0.4rem 0.5rem;
+    text-align: right;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  th:first-child, td:first-child {
+    text-align: left;
+    text-transform: capitalize;
+  }
+
+  th {
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+}
+
+.graphique__ligne--choisie td {
+  font-weight: 700;
+}

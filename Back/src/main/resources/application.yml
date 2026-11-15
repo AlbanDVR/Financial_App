@@ -1,0 +1,31 @@
+spring:
+  datasource:
+    # Chemin de la base (relatif au dossier de lancement, Back/ par défaut) : surcharger avec DB_PATH
+    url: jdbc:sqlite:file:${DB_PATH:../budget_securise.db}?cipher=sqlcipher&legacy=4&key=${DB_KEY}
+    driver-class-name: org.sqlite.JDBC
+  web:
+    error:
+      # Renvoie le message des ResponseStatusException au front (ex : "Cet identifiant existe déjà")
+      include-message: always
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+server:
+  servlet:
+    session:
+      timeout: 2h
+      cookie:
+        http-only: true
+        same-site: strict
+
+finance:
+  securite:
+    # Compte admin créé au démarrage s'il n'existe aucun admin (mot de passe à changer ensuite)
+    admin:
+      username: ${ADMIN_USERNAME:admin}
+      password: ${ADMIN_PASSWORD:}
+    # Utilisateur à qui rattacher les comptes/catégories existants sans propriétaire (vide = rien)
+    proprietaire-donnees-existantes: ${PROPRIETAIRE_DONNEES:}
