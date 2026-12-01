@@ -25,6 +25,9 @@ public class XlsxExtractor {
     // Ligne du titulaire qui précède chaque compte (ex : "M.       DUPONT JEAN", "MME DUPONT MARIE")
     private static final Pattern LIGNE_TITULAIRE = Pattern.compile("^(M\\.|MME|MLLE|MR)\\s+\\S.*");
 
+    // Ligne de transaction : commence par une date jj/mm/aaaa
+    private static final Pattern LIGNE_DATE = Pattern.compile("^\\d{2}/\\d{2}/\\d{4}$");
+
     private final DataFormatter dataFormatter = new DataFormatter();
 
     public List<CompteDto> extract(Workbook workbook) {
@@ -32,47 +35,44 @@ public class XlsxExtractor {
 
         Sheet sheet = workbook.getSheetAt(0);
 
-        for(int i=sheet.getFirstRowNum(); i<=sheet.getLastRowNum(); i++) {
+        // Lecture ligne par ligne, sans décalage fixe : un compte sans opération n'a pas de tableau
+        // ("Aucune opération effectuée..."), et le compte suivant peut commencer juste après.
+        CompteDto compte = null;
+
+        for (int i = sheet.getFirstRowNum(); i <= sheet.getLastRowNum(); i++) {
             Row row = sheet.getRow(i);
 
             if (row == null) {
                 continue;
             }
 
-            // Nouveau compte
-            if (LIGNE_TITULAIRE.matcher(getString(row, 0).trim()).matches()) {
+            String colonneA = getString(row, 0).trim();
 
-                // Création du compte
-                CompteDto compte = new CompteDto();
-
+            if (LIGNE_TITULAIRE.matcher(colonneA).matches()) {
+                // Nouveau compte : son nom est sur la ligne suivante
+                compte = new CompteDto();
                 compte.setBanque(BANQUE_PAR_DEFAUT);
-                compte.setNom(getString(sheet.getRow(i + 1), 0));
-                compte.setSolde(parseDouble(getString(sheet.getRow(i + 3), 2)));
-
-                // Début des transactions
-                i = i + 7;
-
-                // Ajout des transactions dans le compte
-                while (sheet.getRow(i) != null) {
-                    // On récupère la transaction
-                    Row _row = sheet.getRow(i);
-
-                    // Création de la transaction
-                    TransactionDto transaction = new TransactionDto();
-
-                    transaction.setDate(parseLocalDate(getString(_row, 0)));
-                    transaction.setLibelle(getString(_row, 1));
-                    transaction.setMontant(
-                            getString(_row, 2).isEmpty() ? parseDouble(getString(_row, 3)) : -1 * parseDouble(getString(_row, 2))
-                    );
-
-                    compte.getTransactions().add(transaction);
-
-                    i++;
-                }
-
+                Row ligneNom = sheet.getRow(i + 1);
+                compte.setNom(ligneNom == null ? "" : getString(ligneNom, 0).trim());
                 comptesExtraits.add(compte);
+                i++;
+            } else if (compte == null) {
+                // En-tête du fichier ("Téléchargement du ...") avant le premier compte
+                continue;
+            } else if (getString(row, 1).trim().startsWith("Solde")) {
+                compte.setSolde(parseDouble(getString(row, 2)));
+            } else if (LIGNE_DATE.matcher(colonneA).matches()) {
+                TransactionDto transaction = new TransactionDto();
+
+                transaction.setDate(parseLocalDate(colonneA));
+                transaction.setLibelle(getString(row, 1));
+                transaction.setMontant(
+                        getString(row, 2).isBlank() ? parseDouble(getString(row, 3)) : -1 * parseDouble(getString(row, 2))
+                );
+
+                compte.getTransactions().add(transaction);
             }
+            // Autres lignes ("Liste des opérations...", en-têtes de colonnes, "Aucune opération...") : ignorées
         }
 
         return comptesExtraits;
